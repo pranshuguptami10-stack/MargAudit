@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-margaudit}
+      POSTGRES_USER: ${POSTGRES_USER:-margaudit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-margaudit-local}
+    ports: ["5432:5432"]
+    volumes: ["margaudit-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-margaudit} -d ${POSTGRES_DB:-margaudit}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://margaudit:margaudit-local@db:5432/margaudit}
+      UPLOAD_DIR: /app/uploads
+    ports: ["8000:8000"]
+    volumes: ["./backend/uploads:/app/uploads"]
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  margaudit-db:
