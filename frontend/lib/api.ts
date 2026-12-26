@@ -1,0 +1,3 @@
+export const API=process.env.NEXT_PUBLIC_API_URL||"http://localhost:8000/api";
+export function authHeaders(){const token=typeof window!=="undefined"?localStorage.getItem("margaudit_token"):null;return token?{Authorization:`Bearer ${token}`}:{}}
+export async function request(path:string,init:RequestInit={}){const headers=new Headers(init.headers);if(!(init.body instanceof FormData)&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");const auth=authHeaders();if(auth.Authorization)headers.set("Authorization",auth.Authorization);const res=await fetch(`${API}${path}`,{...init,headers});if(!res.ok){const body=await res.json().catch(()=>({}));throw new Error(body.detail||`Request failed (${res.status})`)}return res.json()}
